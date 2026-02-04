@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Episode I – Nowy Sukces</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: black;
+  overflow: hidden;
+  font-family: 'Arial', sans-serif;
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Intro */
+#intro {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: black;
+  z-index: 10;
+  animation: introFade 4s ease forwards;
+}
+#intro p {
+  color: #6cc0ff;
+  font-size: 2rem;
+  letter-spacing: 2px;
+  opacity: 0;
+  animation: introText 4s ease forwards;
+  text-align: center;
+}
+@keyframes introText { 0% { opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes introFade { 0% { opacity: 1; } 100% { opacity: 0; pointer-events: none; } }
+
+/* Crawl container */
+#crawl-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 1200px;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  overflow: hidden;
+}
+
+/* Crawl styl */
+#crawl {
+  position: absolute;
+  bottom: -100%;
+  width: 70%;
+  left: 15%;
+  font-weight: bold;
+  color: #feda4a;
+  transform-origin: 50% 100%;
+  text-align: center;
+}
+
+/* Tytuł – bardzo duży jak w kinie */
+#crawl p.title {
+  font-size: 6rem;
+  margin-bottom: 1em;
+}
+
+/* Środkowe linie – większe, dobrze widoczne */
+#crawl p.normal {
+  font-size: 2rem;
+  margin: 0.5em 0;
+}
+
+/* Końcowy napis */
+#ending {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6cc0ff;
+  font-size: 2.2rem;
+  letter-spacing: 1px;
+  opacity: 0;
+  z-index: 2;
+  text-align: center;
+  padding: 0 20px;
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<!-- Intro -->
+<div id="intro"><p>A long time ago in a galaxy far, far away....</p></div>
+
+<!-- Crawl -->
+<div id="crawl-container">
+  <div id="crawl">
+    <p class="title">Episode I</p>
+    <p class="title">NOWY SUKCES</p>
+    <p class="normal">Twoja determinacja, ciężka praca</p>
+    <p class="normal">i wytrwałość przyniosły niesamowite rezultaty.</p>
+    <p class="normal">Każdy krok, każdy wysiłek,</p>
+    <p class="normal">każdy drobny sukces doprowadził do tego momentu.</p>
+    <p class="normal">Możesz być z siebie dumny Jacob!!!</p>
+    <p class="normal">Ale to dopiero początek większej przygody.</p>
+    <p class="normal">Niech Moc będzie z Tobą </p>
+    <p class="normal">. </p>
+    <p class="normal">. </p>
+    <p class="normal">. </p>
+    <p class="normal">ZAWSZE!!!</p>
+  </div>
+</div>
+
+<!-- Końcowy napis -->
+<div id="ending">The Force was strong with you, Jacob <3</div>
+
+<script>
+// Gwiazdy w tle
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+let w = canvas.width = window.innerWidth;
+let h = canvas.height = window.innerHeight;
+
+const stars = [];
+for(let i=0;i<300;i++){
+  stars.push({x:Math.random()*w, y:Math.random()*h, r:Math.random()*1.5});
+}
+
+function drawStars(){
+  ctx.fillStyle='black';
+  ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='white';
+  stars.forEach(s=>{
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fill();
+    s.y -= 0.2; // powolny ruch gwiazd
+    if(s.y<0) s.y = h;
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+window.addEventListener('resize', ()=>{
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+});
+
+// Animacja crawl 3D
+const crawlContainer = document.getElementById('crawl-container');
+const crawl = document.getElementById('crawl');
+const ending = document.getElementById('ending');
+
+function animateCrawl3D() {
+  const totalDuration = 25000; // 25 sekund
+  let startTime = null;
+
+  function animate(time){
+    if(!startTime) startTime = time;
+    let elapsed = time - startTime;
+    const progress = elapsed / totalDuration;
+
+    // Cały crawl – pochylony i skalowany dla efektu filmowego
+    crawl.style.transform = `rotateX(25deg) translateY(${100 - 500*progress}%) scale(${1 - 0.5*progress})`;
+
+    if(progress < 1){
+      requestAnimationFrame(animate);
+    } else {
+      ending.style.opacity = 1;
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+// Intro -> crawl
+setTimeout(()=>{
+  crawlContainer.style.opacity = 1;
+  animateCrawl3D();
+},4000); // 4s intro
+</script>
+</body>
+</html>
+
+
+
+
+
+
